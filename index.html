@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>KinoCentury</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ice:#EAF3FF; --snow:#FFFFFF; --ink:#0B1B3A; --muted:#5B6B8C;
+  --navy:#0A2A6B; --sky:#2AA3F5;
+  --berry:#C21E3A; --berry2:#8E0F28; --gold:#E8B64A; --pine:#0F5A46;
+  --radius:18px;
+  --f-title:'Fraunces',Georgia,serif; --f-body:'Manrope',system-ui,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:var(--f-body);color:var(--ink);background:linear-gradient(180deg,#DCEBFF 0%,#F4F9FF 45%,#EAF3FF 100%) fixed;
+  padding-top:env(safe-area-inset-top,0)}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+
+header{position:sticky;top:0;z-index:20;background:var(--snow);padding:14px 18px 12px;overflow:hidden;
+  border-bottom:3px solid transparent;border-image:repeating-linear-gradient(90deg,var(--berry) 0 14px,var(--snow) 14px 22px,var(--pine) 22px 36px,var(--snow) 36px 44px) 1;
+  box-shadow:0 6px 20px rgba(10,42,107,.08)}
+.logo{font-family:var(--f-title);font-weight:900;font-size:30px;letter-spacing:-.5px;line-height:1;position:relative;z-index:1}
+.logo b{color:var(--navy)} .logo i{font-style:normal;color:var(--sky)}
+.logo small{display:block;font:600 12px var(--f-body);color:var(--muted);letter-spacing:0;margin-top:4px}
+.snow{position:absolute;inset:0;pointer-events:none}
+.snow span{position:absolute;top:-10px;width:6px;height:6px;border-radius:50%;background:#BFDDFB;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(90px) translateX(14px);opacity:0}}
+@media (prefers-reduced-motion:reduce){.snow{display:none}}
+
+main{padding:16px 16px calc(96px + env(safe-area-inset-bottom,0))}
+h2{font-family:var(--f-title);font-size:22px;margin:4px 0 14px;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.card{text-align:left;display:block;width:100%}
+.card .meta{padding:8px 2px 0}
+.card .t{font-weight:800;font-size:14px;line-height:1.25}
+.card .s{font-size:12px;color:var(--muted);margin-top:2px}
+.poster{position:relative;aspect-ratio:2/3;border-radius:var(--radius);overflow:hidden;
+  background:linear-gradient(160deg,var(--navy),var(--berry));box-shadow:0 10px 24px rgba(10,42,107,.22);
+  display:flex;align-items:flex-end;padding:10px;color:#fff;font-family:var(--f-title);font-weight:700;font-size:15px}
+.poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.rate{position:absolute;top:8px;right:8px;background:var(--gold);color:#3b2a00;font-weight:800;font-size:12px;padding:3px 8px;border-radius:999px;z-index:1}
+.empty{color:var(--muted);text-align:center;padding:30px 10px;font-weight:600}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:9px 16px;border-radius:999px;background:var(--snow);font-weight:700;font-size:14px;color:var(--navy);box-shadow:0 2px 8px rgba(10,42,107,.1)}
+.chip.on{background:var(--navy);color:#fff}
+.chip.mini{padding:4px 11px;font-size:12px;box-shadow:none;background:#DDEBFF}
+
+.search{width:100%;padding:14px 18px;border-radius:999px;border:2px solid #CFE2FA;background:var(--snow);font:600 16px var(--f-body);outline:none;margin-bottom:16px}
+.search:focus{border-color:var(--sky)}
+
+nav{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0));z-index:30;display:flex;
+  background:var(--navy);border-radius:26px;padding:8px;box-shadow:0 12px 30px rgba(10,42,107,.4)}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0;border-radius:18px;
+  color:#9CBBF0;font-size:11px;font-weight:800;transition:background .2s,color .2s}
+nav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{background:var(--berry);color:#fff}
+
+#detail,#actor{position:fixed;inset:0;z-index:50;overflow-y:auto;background:linear-gradient(180deg,#DCEBFF,#F4F9FF 40%);
+  padding:calc(12px + env(safe-area-inset-top,0)) 16px 40px;transform:translateY(100%);transition:transform .32s cubic-bezier(.2,.8,.2,1);visibility:hidden}
+#detail.open,#actor.open{transform:none;visibility:visible}
+#actor{z-index:60}
+.back{display:inline-flex;align-items:center;gap:6px;font-weight:800;color:var(--navy);padding:10px 16px 10px 10px;border-radius:999px;background:var(--snow);box-shadow:0 2px 8px rgba(10,42,107,.12)}
+.back svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.d-title{font-family:var(--f-title);font-weight:900;font-size:30px;line-height:1.1;margin:18px 0 6px;color:var(--navy)}
+.d-meta{display:flex;gap:10px;align-items:center;color:var(--muted);font-weight:700;font-size:14px;margin-bottom:12px;flex-wrap:wrap}
+.d-meta .star{color:#B8820A}
+.d-main{display:flex;gap:14px;margin:14px 0 18px;align-items:flex-start}
+.d-main .poster{width:42%;flex:none}
+.d-info{flex:1;min-width:0}
+.d-info .chips{margin-bottom:10px}
+.d-info p{margin:0;font-size:14px;line-height:1.55;color:#243456}
+.btn-watch{width:100%;padding:17px;border-radius:20px;font-weight:900;font-size:18px;color:#fff;position:relative;
+  background:linear-gradient(135deg,var(--berry),var(--berry2));box-shadow:0 10px 24px rgba(194,30,58,.45);
+  border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;gap:10px}
+.btn-watch svg{width:20px;height:20px;fill:#fff}
+.btn-watch:active{transform:scale(.98)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 22px}
+.btn-share{padding:14px;border-radius:18px;font-weight:800;border:2px solid var(--navy);color:var(--navy);background:transparent}
+.btn-later{padding:14px;border-radius:18px;font-weight:800;background:var(--gold);color:#3b2a00}
+.btn-later.on{background:var(--pine);color:#fff}
+.tabs{display:flex;gap:6px;background:#D6E6FB;padding:5px;border-radius:999px;margin-bottom:16px}
+.tabs button{flex:1;padding:10px;border-radius:999px;font-weight:800;font-size:14px;color:var(--navy)}
+.tabs button.on{background:var(--snow);box-shadow:0 2px 8px rgba(10,42,107,.15)}
+.actors{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 8px}
+.actor{display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center;font-weight:700;font-size:12.5px}
+.avatar{width:68px;height:68px;border-radius:50%;display:grid;place-items:center;color:#fff;font-family:var(--f-title);font-weight:900;font-size:24px;
+  background:linear-gradient(135deg,var(--pine),var(--navy));border:3px solid var(--snow);box-shadow:0 6px 14px rgba(10,42,107,.25)}
+
+#toast{position:fixed;left:50%;bottom:110px;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:12px 18px;border-radius:14px;
+  font-weight:700;font-size:14px;opacity:0;transition:.25s;z-index:100;pointer-events:none;max-width:86%;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+.me{display:flex;align-items:center;gap:14px;background:var(--snow);padding:16px;border-radius:var(--radius);margin-bottom:20px;box-shadow:0 6px 18px rgba(10,42,107,.1)}
+.me .avatar{width:60px;height:60px;background:linear-gradient(135deg,var(--berry),var(--navy))}
+.me b{font-size:18px;display:block} .me span{color:var(--muted);font-size:13px;font-weight:600}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="snow" id="snow"></div>
+  <div class="logo"><b>Kino</b><i>Century</i><small>Yangi yil bayrami kinolari</small></div>
+</header>
+
+<main id="view"></main>
+
+<nav id="nav">
+  <button data-tab="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Uy</button>
+  <button data-tab="genre"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Janr</button>
+  <button data-tab="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>Qidiruv</button>
+  <button data-tab="profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Profil</button>
+</nav>
+
+<section id="detail"></section>
+<section id="actor"></section>
+<div id="toast"></div>
+
+<script>
+/* SOZLAMA: bot username'ini @ belgisiz yozing */
+const BOT_USERNAME = "BOT_USERNAMENI_YOZING";
+
+/* KINOLAR BAZASI — yangi kinoni ENG TEPAGA qo'shing */
+const MOVIES = [
+  {
+    id: 1,
+    title: "Uyda yolg'iz",
+    year: 1990,
+    duration: "1s 43d",
+    rating: 7.7,
+    genres: ["Oilaviy", "Komediya"],
+    poster: "posters/uyda-yolgiz.jpg",
+    desc: "Sakkiz yoshli Kevin Rojdestvo arafasida oilasi tomonidan tasodifan uyda unutib qoldiriladi. Avvaliga u yolg'iz qolganidan xursand bo'ladi, ammo uyga o'g'rilar kirmoqchi bo'lganini bilib, ularga qarshi hiyla-nayranglarga to'la tuzoqlar tayyorlaydi.",
+    cast: ["Macaulay Culkin", "Joe Pesci", "Daniel Stern", "Catherine O'Hara", "John Heard"]
+  },
+  {
+    id: 2,
+    title: "Uyda yolg'iz 2",
+    year: 1992,
+    duration: "2s 0d",
+    rating: 6.9,
+    genres: ["Oilaviy", "Komediya"],
+    poster: "posters/uyda-yolgiz-2.jpg",
+    desc: "Kevin bu safar aeroportda oilasidan adashib, Nyu-Yorkka ketib qoladi. O'sha yerda u yana o'sha ikki o'g'ri bilan to'qnashadi va shaharni o'z tuzoqlari bilan to'ldiradi.",
+    cast: ["Macaulay Culkin", "Joe Pesci", "Daniel Stern", "Catherine O'Hara"]
+  }
+];
+
+const tg = window.Telegram && Telegram.WebApp;
+if (tg) { tg.ready(); tg.expand(); try{ tg.setHeaderColor("#FFFFFF"); tg.setBackgroundColor("#EAF3FF"); }catch(e){} }
+const user = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || null;
+
+let later = [];
+try { later = JSON.parse(localStorage.getItem("kc_later") || "[]"); } catch(e){}
+const saveLater = () => { try{ localStorage.setItem("kc_later", JSON.stringify(later)); }catch(e){} };
+
+const $ = s => document.querySelector(s);
+const byId = id => MOVIES.find(m => m.id === id);
+const allGenres = () => [...new Set(MOVIES.flatMap(m => m.genres))];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const toast = t => { const el=$("#toast"); el.textContent=t; el.classList.add("show"); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove("show"),2200); };
+
+(function(){ const s=$("#snow"); for(let i=0;i<22;i++){ const e=document.createElement("span");
+  e.style.left=Math.random()*100+"%"; e.style.animationDuration=(3+Math.random()*4)+"s"; e.style.animationDelay=(-Math.random()*6)+"s";
+  e.style.width=e.style.height=(3+Math.random()*5)+"px"; s.appendChild(e);} })();
+
+const posterHTML = m => `<div class="poster">${m.poster?`<img src="${esc(m.poster)}" alt="" loading="lazy" onerror="this.remove()">`:""}<span class="rate">★ ${m.rating}</span>${esc(m.title)}</div>`;
+const cardHTML = m => `<button class="card" data-movie="${m.id}">${posterHTML(m)}<div class="meta"><div class="t">${esc(m.title)}</div><div class="s">${m.year} • ${esc(m.genres[0])}</div></div></button>`;
+const gridHTML = list => list.length ? `<div class="grid">${list.map(cardHTML).join("")}</div>` : `<div class="empty">Hozircha hech narsa topilmadi</div>`;
+
+let tab = "home", genre = null, query = "";
+
+function render(){
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.tab === tab));
+  const v = $("#view");
+  if (tab === "home") {
+    v.innerHTML = `<h2>Yangi qo'shilgan kinolar</h2>${gridHTML(MOVIES)}`;
+  } else if (tab === "genre") {
+    v.innerHTML = `<h2>Janrlar</h2><div class="chips" style="margin-bottom:18px">${allGenres().map(g=>`<button class="chip ${g===genre?'on':''}" data-genre="${esc(g)}">${esc(g)}</button>`).join("")}</div>
+      ${genre ? gridHTML(MOVIES.filter(m=>m.genres.includes(genre))) : `<div class="empty">Janrni tanlang</div>`}`;
+  } else if (tab === "search") {
+    v.innerHTML = `<input class="search" id="q" placeholder="Kino nomini yozing..." value="${esc(query)}" autocomplete="off"><div id="res"></div>`;
+    const draw = () => { const q=query.trim().toLowerCase();
+      $("#res").innerHTML = q ? gridHTML(MOVIES.filter(m=>m.title.toLowerCase().includes(q) || m.cast.some(a=>a.toLowerCase().includes(q)))) : `<div class="empty">Kino yoki aktyor nomini yozing</div>`; };
+    $("#q").addEventListener("input", e => { query = e.target.value; draw(); }); draw();
+  } else {
+    const name = user ? [user.first_name, user.last_name].filter(Boolean).join(" ") : "Mehmon";
+    const list = later.map(byId).filter(Boolean);
+    v.innerHTML = `<div class="me"><div class="avatar">${esc(name[0]||"M")}</div><div><b>${esc(name)}</b><span>${user&&user.username?"@"+esc(user.username):"KinoCentury a'zosi"}</span></div></div>
+      <h2>Ko'rishim kerak (${list.length})</h2>${list.length?gridHTML(list):`<div class="empty">Ro'yxat bo'sh. Kino sahifasida "Ko'rishim kerak" tugmasini bosing.</div>`}`;
+  }
+}
+
+let current = null, dtab = "actors";
+function openMovie(id){ current = byId(id); dtab = "actors"; drawDetail(); $("#detail").classList.add("open"); $("#detail").scrollTop = 0; }
+
+function drawDetail(){
+  const m = current, saved = later.includes(m.id);
+  $("#detail").innerHTML = `
+    <button class="back" data-close="detail"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Orqaga</button>
+    <div class="d-title">${esc(m.title)}</div>
+    <div class="d-meta"><span>${m.year}</span><span>${esc(m.duration)}</span><span class="star">★ ${m.rating}</span></div>
+    <div class="d-main">
+      ${posterHTML(m).replace(/<span class="rate">.*?<\/span>/,"")}
+      <div class="d-info">
+        <div class="chips">${m.genres.map(g=>`<span class="chip mini">${esc(g)}</span>`).join("")}</div>
+        <p>${esc(m.desc)}</p>
+      </div>
+    </div>
+    <button class="btn-watch" data-watch="${m.id}"><svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg>Tomosho qilish</button>
+    <div class="row2">
+      <button class="btn-share" data-share="${m.id}">Ulashish</button>
+      <button class="btn-later ${saved?'on':''}" data-later="${m.id}">${saved?"✓ Ro'yxatda":"Ko'rishim kerak"}</button>
+    </div>
+    <div class="tabs"><button data-dtab="actors" class="${dtab==='actors'?'on':''}">Aktyorlar</button><button data-dtab="similar" class="${dtab==='similar'?'on':''}">O'xshash filmlar</button></div>
+    <div id="dbody">${dtab==="actors" ? actorsHTML(m) : gridHTML(similar(m))}</div>`;
+}
+const similar = m => MOVIES.filter(x => x.id !== m.id && x.genres.some(g => m.genres.includes(g)));
+const actorsHTML = m => `<div class="actors">${m.cast.map(a=>`<button class="actor" data-actor="${esc(a)}"><div class="avatar">${esc(a[0])}</div>${esc(a)}</button>`).join("")}</div>`;
+
+function openActor(name){
+  const list = MOVIES.filter(m => m.cast.includes(name) && (!current || m.id !== current.id));
+  $("#actor").innerHTML = `<button class="back" data-close="actor"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Orqaga</button>
+    <div style="display:flex;gap:14px;align-items:center;margin:18px 0 20px"><div class="avatar" style="width:76px;height:76px;font-size:30px">${esc(name[0])}</div>
+    <div><div class="d-title" style="margin:0;font-size:24px">${esc(name)}</div><div class="d-meta" style="margin:4px 0 0">Boshqa rollari</div></div></div>
+    ${list.length ? gridHTML(list) : `<div class="empty">Bazada bu aktyorning boshqa kinolari hali yo'q</div>`}`;
+  $("#actor").classList.add("open"); $("#actor").scrollTop = 0;
+}
+
+document.addEventListener("click", e => {
+  const t = e.target.closest("button"); if (!t) return;
+  const d = t.dataset;
+  if (d.tab) { tab = d.tab; render(); window.scrollTo(0,0); }
+  else if (d.genre) { genre = d.genre === genre ? null : d.genre; render(); }
+  else if (d.movie) {
+    if ($("#detail").classList.contains("open")) { $("#actor").classList.remove("open"); }
+    openMovie(+d.movie);
+  }
+  else if (d.close) { $("#"+d.close).classList.remove("open"); }
+  else if (d.dtab) { dtab = d.dtab; drawDetail(); }
+  else if (d.actor) { openActor(d.actor); }
+  else if (d.later) {
+    const id = +d.later;
+    if (later.includes(id)) { later = later.filter(x=>x!==id); toast("Ro'yxatdan olib tashlandi"); }
+    else { later.push(id); toast("Ko'rishim kerak ro'yxatiga qo'shildi"); }
+    saveLater(); drawDetail(); if (tab==="profile") render();
+  }
+  else if (d.share) {
+    const m = byId(+d.share), link = `https://t.me/${BOT_USERNAME}?start=m_${m.id}`;
+    const url = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent("🎬 "+m.title+" — KinoCentury'da tomosha qiling!")}`;
+    if (tg) tg.openTelegramLink(url); else window.open(url, "_blank");
+  }
+  else if (d.watch) {
+    const payload = JSON.stringify({ action: "watch", id: +d.watch });
+    if (tg && tg.initData) tg.sendData(payload);
+    else toast("Bu tugma faqat Telegram ichida ishlaydi");
+  }
+});
+
+render();
+</script>
+</body>
+  </html>
